@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Security Best Practices</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Amazon Ember', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d1b2e 50%, #1a1a2e 100%);
+            color: #fff;
+            padding: 40px 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 50%, #c44569 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header .subtitle {
+            font-size: 20px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .security-shield {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .shield-icon {
+            font-size: 120px;
+            animation: pulse 3s infinite;
+            filter: drop-shadow(0 0 20px rgba(255, 107, 107, 0.5));
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+
+        .priority-banner {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px rgba(255, 107, 107, 0.3);
+        }
+
+        .priority-banner h2 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .pillars-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 50px;
+        }
+
+        .pillar-card {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255, 107, 107, 0.3);
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .pillar-card:hover {
+            transform: translateY(-10px);
+            border-color: #ff6b6b;
+            box-shadow: 0 15px 40px rgba(255, 107, 107, 0.3);
+        }
+
+        .pillar-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .pillar-title {
+            font-size: 20px;
+            color: #ff6b6b;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .practices-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .practice-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 107, 107, 0.3);
+            border-radius: 20px;
+            padding: 30px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .practice-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, #ff6b6b, #ee5a6f, #c44569);
+        }
+
+        .practice-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(255, 107, 107, 0.3);
+            border-color: #ff6b6b;
+        }
+
+        .practice-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .practice-icon {
+            font-size: 48px;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .practice-title {
+            font-size: 24px;
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+
+        .severity-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .critical { background: linear-gradient(135deg, #eb3b5a 0%, #fc5c65 100%); }
+        .high { background: linear-gradient(135deg, #fa8231 0%, #fc9c44 100%); }
+        .medium { background: linear-gradient(135deg, #f7b731 0%, #fed330 100%); color: #333; }
+
+        .practice-content h3 {
+            color: #ff8a8a;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .practice-list {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .practice-list li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .practice-list li:last-child {
+            border-bottom: none;
+        }
+
+        .practice-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #4ecdc4;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .security-checklist {
+            background: rgba(255, 107, 107, 0.1);
+            border: 2px solid rgba(255, 107, 107, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+        }
+
+        .security-checklist h2 {
+            color: #ff6b6b;
+            font-size: 32px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .checklist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .checklist-item {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #ff6b6b;
+            display: flex;
+            align-items: start;
+            gap: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .checklist-item:hover {
+            background: rgba(255, 107, 107, 0.1);
+            transform: translateX(5px);
+        }
+
+        .checkbox {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #ff6b6b;
+            border-radius: 6px;
+            flex-shrink: 0;
+            margin-top: 2px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox.checked {
+            background: #4ecdc4;
+            border-color: #4ecdc4;
+            position: relative;
+        }
+
+        .checkbox.checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-weight: bold;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .threat-matrix {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255, 107, 107, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+        }
+
+        .threat-matrix h2 {
+            color: #ff6b6b;
+            font-size: 32px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .threat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .threat-card {
+            background: linear-gradient(135deg, rgba(235, 59, 90, 0.1) 0%, rgba(252, 92, 101, 0.1) 100%);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .threat-title {
+            color: #ff6b6b;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .threat-desc {
+            color: rgba(255,255,255,0.8);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .mitigation {
+            background: rgba(78, 205, 196, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            border-left: 3px solid #4ecdc4;
+            margin-top: 10px;
+        }
+
+        .mitigation-title {
+            color: #4ecdc4;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .tools-section {
+            background: rgba(78, 205, 196, 0.1);
+            border: 2px solid rgba(78, 205, 196, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+        }
+
+        .tools-section h2 {
+            color: #4ecdc4;
+            font-size: 32px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .tool-card {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(78, 205, 196, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .tool-card:hover {
+            background: rgba(78, 205, 196, 0.1);
+            border-color: #4ecdc4;
+            transform: translateY(-5px);
+        }
+
+        .tool-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #4ecdc4;
+            margin-bottom: 10px;
+        }
+
+        .tool-desc {
+            font-size: 14px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .compliance-section {
+            background: linear-gradient(135deg, rgba(116, 75, 162, 0.2) 0%, rgba(102, 126, 234, 0.2) 100%);
+            border: 2px solid rgba(116, 75, 162, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+        }
+
+        .compliance-section h2 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .compliance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .compliance-badge {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .compliance-badge:hover {
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+
+        .compliance-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 32px;
+            }
+            
+            .practices-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .shield-icon {
+                font-size: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ AWS Security Best Practices</h1>
+            <p class="subtitle">Comprehensive guide to securing your AWS infrastructure</p>
+        </div>
+
+        <div class="security-shield">
+            <div class="shield-icon">🛡️</div>
+        </div>
+
+        <div class="priority-banner">
+            <h2>⚠️ Security is NOT Optional</h2>
+            <p>81% of data breaches are due to compromised credentials. Implement these practices to protect your infrastructure.</p>
+        </div>
+
+        <!-- Security Pillars -->
+        <div class="pillars-grid">
+            <div class="pillar-card">
+                <div class="pillar-icon">🔐</div>
+                <div class="pillar-title">Identity & Access</div>
+                <p>Control who can access what</p>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon">🔍</div>
+                <div class="pillar-title">Detection</div>
+                <p>Monitor and log everything</p>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon">🏰</div>
+                <div class="pillar-title">Infrastructure</div>
+                <p>Secure your network layers</p>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon">🔒</div>
+                <div class="pillar-title">Data Protection</div>
+                <p>Encrypt everything</p>
+            </div>
+            <div class="pillar-card">
+                <div class="pillar-icon">🚨</div>
+                <div class="pillar-title">Incident Response</div>
+                <p>Prepare for the worst</p>
+            </div>
+        </div>
+
+        <!-- Best Practices -->
+        <div class="practices-grid">
+            <!-- Practice 1: IAM -->
+            <div class="practice-card">
+                <div class="practice-header">
+                    <div class="practice-icon">👤</div>
+                    <div class="practice-title">IAM Security</div>
+                </div>
+                <div class="severity-badge critical">CRITICAL</div>
+                <div class="practice-content">
+                    <p>Identity and Access Management is your first line of defense.</p>
+                    <h3>Essential Actions:</h3>
+                    <ul class="practice-list">
+                        <li>Enable MFA on ALL accounts, especially root</li>
+                        <li>Never use root account for daily operations</li>
+                        <li>Use IAM roles instead of access keys</li>
+                        <li>Implement least privilege principle</li>
+                        <li>Rotate credentials every 90 days</li>
+                        <li>Use AWS SSO for centralized access</li>
+                        <li>Enable AWS Organizations SCPs</li>
+                        <li>Remove unused IAM users and roles</li>
+                    </ul>
+                    <h3>IAM Best Practices:</h3>
+                    <ul class="practice-list">
+                        <li>Use IAM Access Analyzer for policy validation</li>
+                        <li>Implement permission boundaries</li>
+                        <li>Enable CloudTrail for audit logging</li>
+                        <li>Use IAM Credential Reports monthly</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Practice 2: Network Security -->
+            <div class="practice-card">
+                <div class="practice-header">
+                    <div class="practice-icon">🌐</div>
+                    <div class="practice-title">Network Security</div>
+                </div>
+                <div class="severity-badge critical">CRITICAL</div>
+                <div class="practice-content">
+                    <p>Implement defense-in-depth network architecture.</p>
+                    <h3>VPC Configuration:</h3>
+                    <ul class="practice-list">
+                        <li>Use private subnets for workloads</li>
+                        <li>Public subnets only for load balancers</li>
+                        <li>Enable VPC Flow Logs for monitoring</li>
+                        <li>Use NACLs as additional firewall layer</li>
+                        <li>Implement Security Groups with least privilege</li>
+                        <li>Never allow 0.0.0.0/0 on sensitive ports</li>
+                    </ul>
+                    <h3>Advanced Protection:</h3>
+                    <ul class="practice-list">
+                        <li>Enable AWS WAF for web applications</li>
+                        <li>Use AWS Shield for DDoS protection</li>
+                        <li>Implement AWS Network Firewall</li>
+                        <li>Use VPC endpoints for AWS services</li>
+                        <li>Enable GuardDuty for threat detection</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Practice 3: Encryption -->
+            <div class="practice-card">
+                <div class="practice-header">
+                    <div class="practice-icon">🔐</div>
+                    <div class="practice-title">Data Encryption</div>
+                </div>
+                <div class="severity-badge critical">CRITICAL</div>
+                <div class="practice-content">
+                    <p>Encrypt data at rest and in transit everywhere.</p>
+                    <h3>Encryption at Rest:</h3>
+                    <ul class="practice-list">
+                        <li>Enable S3 default encryption (SSE-S3 or SSE-KMS)</li>
+                        <li>Encrypt all EBS volumes with KMS</li>
+                        <li>Enable RDS/Aurora encryption</li>
+                        <li>Encrypt DynamoDB tables</li>
+                        <li>Use AWS KMS for key management</li>
+                        <li>Enable S3 bucket versioning</li>
+                    </ul>
+                    <h3>Encryption in Transit:</h3>
+                    <ul class="practice-list">
+                        <li>Use TLS 1.2+ for all communications</li>
+                        <li>Enable HTTPS on CloudFront and ALB</li>
+                        <li>Use AWS Certificate Manager (ACM)</li>
+                        <li>Enable SSL/TLS for RDS connections</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Practice 4: Monitoring & Logging -->
+            <div class="practice-card">
+                <div class="practice-header">
+                    <div class="practice-icon">📊</div>
+                    <div class="practice-title">Monitoring & Logging</div>
+                </div>
+                <div class="severity-badge high">HIGH</div>
+                <div class="practice-content">
+                    <p>You can't protect what you can't see.</p>
+                    <h3>Essential Logging:</h3>
+                    <ul class="practice-list">
+                        <li>Enable CloudTrail in all regions</li>
+                        <li>Send logs to centralized S3 bucket</li>
+                        <li>Enable CloudTrail log file validation</li>
+                        <li>Configure VPC Flow Logs</li>
+                        <li>Enable AWS Config for compliance</li>
+                        <li>Use CloudWatch Logs for application logs</li>
+                    </ul>
+                    <h3>Monitoring Tools:</h3>
+                    <ul class="practice-list">
+                        <li>Amazon GuardDuty for threat detection</li>
+                        <li>AWS Security Hub for centralized view</li>
+                        <li>Amazon Detective for investigation</li>
+                        <li>CloudWatch Alarms for critical events</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Practice 5: Secrets Management -->
+            <div class="practice-card">
+                <div class="practice-header">
+                    <div class="practice-icon">🔑</div>
+                    <div class="practice-title">Secrets Management</div>
+                </div>
+                <div class="severity-badge critical">CRITICAL</div>
+                <div class="practice-content">
+                    <p>Never hardcode credentials or store them in code.</p>
+                    <h3>Best Practices:</h3>
+                    <ul class="practice-list">
+                        <li>Use AWS Secrets Manager for credentials</li>
+                        <li>Store configuration in Parameter Store</li>
+                        <li>Enable automatic rotation for secrets</li>
+                        <li>Use IAM roles for EC2/ECS/Lambda</li>
+                        <li>Never commit secrets to Git</li>
+                        <li>Scan code for exposed secrets</li>
+                    </ul>
+                    <h3>Implementation:</h3>
+                    <ul class="practice-list">
+                        <li>Use environment variables from Secrets Manager</li>
+                        <li>Implement secret rotation policies</li>
+                        <li>Audit secret access with CloudTrail</li>
+                        <li>Use AWS Systems Manager Session Manager</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Practice 6: S3 Security -->
+            <div class="practice-card">
+                <div class="practice-header">
+                    <div class="practice-icon">🪣</div>
+                    <div class="practice-title">S3 Bucket Security</div>
+                </div>
+                <div class="severity-badge high">HIGH</div>
+                <div class="practice-content">
+                    <p>S3 misconfigurations are a leading cause of breaches.</p>
+                    <h3>Critical Settings:</h3>
+                    <ul class="practice-list">
+                        <li>Block all public access by default</li>
+                        <li>Enable S3 bucket versioning</li>
+                        <li>Enable MFA Delete for versioned buckets</li>
+                        <li>Use bucket policies with least privilege</li>
+                        <li>Enable S3 Object Lock for compliance</li>
+                        <li>Enable access logging to audit bucket</li>
+                    </ul>
+                    <h3>Monitoring:</h3>
+                    <ul class="practice-list">
+                        <li>Use S3 Access Analyzer</li>
+                        <li>Enable AWS Macie for data discovery</li>
+                        <li>Configure CloudTrail for S3 data events</li>
+                        <li>Review bucket policies regularly</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Practice 7: Compute Security -->
+            <div class="practice-card">
+                <div class="practice-header">
+                    <div class="practice-icon">🖥️</div>
+                    <div class="practice-title">Compute Security</div>
+                </div>
+                <div class="severity-badge high">HIGH</div>
+                <div class="practice-content">
+                    <p>Secure EC2, ECS, and Lambda workloads.</p>
+                    <h3>EC2 Security:</h3>
+                    <ul class="practice-list">
+                        <li>Use Amazon Inspector for vulnerability scanning</li>
+                        <li>Patch instances regularly with Systems Manager</li>
+                        <li>Use IMDSv2 for instance metadata</li>
+                        <li>Disable SSH/RDP from internet</li>
+                        <li>Use Session Manager instead of SSH</li>
+                        <li>Enable CloudWatch monitoring</li>
+                    </ul>
+                    <h3>Container Security:</h3>
+                    <ul class="practice-list">
+                        <li>Scan container images with ECR scanning</li>
+                        <li>Use minimal base images</li>
+                        <li>Run containers as non-root users</li>
+                        <li>Implement pod security policies (EKS)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Practice 8: Database Security -->
+            <div class="practice-card">
+                <div class="practice-header">
+                    <div class="practice-icon">🗄️</div>
+                    <div class="practice-title">Database Security</div>
+                </div>
+                <div class="severity-badge high">HIGH</div>
+                <div class="practice-content">
+                    <p>Protect your most valuable asset - data.</p>
+                    <h3>RDS/Aurora Security:</h3>
+                    <ul class="practice-list">
+                        <li>Never expose databases to public internet</li>
+                        <li>Enable encryption at rest with KMS</li>
+                        <li>Enable SSL/TLS for connections</li>
+                        <li>Use IAM database authentication</li>
+                        <li>Enable automated backups</li>
+                        <li>Enable deletion protection</li>
+                        <li>Use RDS Proxy for connection pooling</li>
+                    </ul>
+                    <h3>DynamoDB Security:</h3>
+                    <ul class="practice-list">
+                        <li>Enable point-in-time recovery</li>
+                        <li>Use VPC endpoints for private access</li>
+                        <li>Implement fine-grained access control</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Checklist -->
+        <div class="security-checklist">
+            <h2>✅ 30-Day Security Hardening Checklist</h2>
+            <div class="checklist-grid">
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="checkbox"></div>
+                    <div>
+                        <strong>Enable MFA on root account</strong>
+                        <p style="font-size: 14px; color: rgba(255,255,255,0.7);">Use hardware MFA if possible</p>
+                    </div>
+                </div>
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="checkbox"></div>
+                    <div>
+                        <strong>Enable CloudTrail in all regions</strong>
+                        <p style="font-size: 14px; color: rgba(255,255,255,0.7);">Centralize logs in S3</p>
+                    </div>
+                </div>
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="checkbox"></div>
+                    <div>
+                        <strong>Enable AWS GuardDuty</strong>
+                        <p style="font-size: 14px; color: rgba(255,255,255,0.7);">Threat detection service</p>
+                    </div>
+                </div>
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="checkbox"></div>
+                    <div>
+                        <strong>Block S3 public access</strong>
+                        <p style="font-size: 14px; color: rgba(255,255,255,0.7);">Account-level setting</p>
+                    </div>
+                </div>
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="checkbox"></div>
+                    <div>
+                        <strong>Enable AWS Config</strong>
+                        <p style="font-size: 14px; color: rgba(255,255,255,0.7);">Track configuration changes</p>
+                    </div>
+                </div>
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="checkbox"></div>
+                    <div>
+                        <strong>Review IAM policies</strong>
+                        <p style="font-size: 14px; color: rgba(255,255,255,0.7);">Remove overly permissive access</p>
+                    </div>
+                </div>
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="checkbox"></div>
+                    <div>
+                        <strong>Enable VPC Flow Logs</strong>
+                        <p style="font-size: 14px; color: rgba(255,255,255,0.7);">Monitor network traffic</p>
+                    </div>
+                </div>
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="checkbox"></div>
+                    <div>
+                        <strong>Rotate access keys</strong>
+                        <p style="font-size: 14px; color: rgba(255,255,255,0.7);">Delete keys older than 90 days</p>
+                    </div>
+                </div>
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="checkbox"></div>
+                    <div>
+                        <strong>Enable Security Hub</strong>
+                        <p style="font-size: 14px; color: rgba(255,255,255,0.7);">Centralized security view</p>
+                    </div>
+                </div>
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="checkbox"></div>
+                    <div>
+                        <strong>Setup AWS Organizations</strong>
+                        <p style="font-size: 14px; color: rgba(255,255,255,0.7);">Multi-account strategy</p>
+                    </div>
+                </div>
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="checkbox"></div>
+                    <div>
+                        <strong>Enable default encryption</strong>
+                        <p style="font-size: 14px; color: rgba(255,255,255,0.7);">EBS, S3, RDS encryption</p>
+                    </div>
+                </div>
+                <div class="checklist-item" onclick="toggleCheck(this)">
+                    <div class="checkbox"></div>
+                    <div>
+                        <strong>Remove unused resources</strong>
+                        <p style="font-size: 14px; color: rgba(255,255,255,0.7);">Reduce attack surface</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Threat Matrix -->
+        <div class="threat-matrix">
+            <h2>🚨 Common Threats & Mitigations</h2>
+            <div class="threat-grid">
+                <div class="threat-card">
+                    <div class="threat-title">Credential Compromise</div>
+                    <div class="threat-desc">Stolen or leaked AWS access keys used by attackers.</div>
+                    <div class="mitigation">
+                        <div class="mitigation-title">MITIGATION:</div>
+                        <div>• Enable MFA everywhere<br>• Rotate keys every 90 days<br>• Use IAM roles instead<br>• Monitor with GuardDuty</div>
+                    </div>
+                </div>
+                <div class="threat-card">
+                    <div class="threat-title">Data Exfiltration</div>
+                    <div class="threat-desc">Unauthorized data transfer from S3 or databases.</div>
+                    <div class="mitigation">
+                        <div class="mitigation-title">MITIGATION:</div>
+                        <div>• Block public S3 access<br>• Enable S3 Access Analyzer<br>• Use VPC endpoints<br>• Monitor with Macie</div>
+                    </div>
+                </div>
+                <div class="threat-card">
+                    <div class="threat-title">DDoS Attacks</div>
+                    <div class="threat-desc">Overwhelming your services with traffic.</div>
+                    <div class="mitigation">
+                        <div class="mitigation-title">MITIGATION:</div>
+                        <div>• Enable AWS Shield<br>• Use CloudFront<br>• Configure AWS WAF<br>• Set up Auto Scaling</div>
+                    </div>
+                </div>
+                <div class="threat-card">
+                    <div class="threat-title">Privilege Escalation</div>
+                    <div class="threat-desc">Attackers gaining higher permissions than intended.</div>
+                    <div class="mitigation">
+                        <div class="mitigation-title">MITIGATION:</div>
+                        <div>• Least privilege IAM<br>• Permission boundaries<br>• SCPs in Organizations<br>• Regular access reviews</div>
+                    </div>
+                </div>
+                <div class="threat-card">
+                    <div class="threat-title">Cryptojacking</div>
+                    <div class="threat-desc">Using your compute resources to mine cryptocurrency.</div>
+                    <div class="mitigation">
+                        <div class="mitigation-title">MITIGATION:</div>
+                        <div>• GuardDuty detection<br>• CloudWatch alarms<br>• Budget alerts<br>• Regular instance audits</div>
+                    </div>
+                </div>
+                <div class="threat-card">
+                    <div class="threat-title">Misconfiguration</div>
+                    <div class="threat-desc">Insecure default settings or human error.</div>
+                    <div class="mitigation">
+                        <div class="mitigation-title">MITIGATION:</div>
+                        <div>• AWS Config rules<br>• Security Hub checks<br>• Infrastructure as Code<br>• Automated compliance</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Tools -->
+        <div class="tools-section">
+            <h2>🛠️ AWS Security Services</h2>
+            <div class="tools-grid">
+                <div class="tool-card">
+                    <div class="tool-name">GuardDuty</div>
+                    <div class="tool-desc">Threat detection using ML to identify malicious activity and unauthorized behavior.</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-name">Security Hub</div>
+                    <div class="tool-desc">Centralized security and compliance dashboard across all AWS accounts.</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-name">IAM Access Analyzer</div>
+                    <div class="tool-desc">Identify resources shared with external entities and validate IAM policies.</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-name">AWS Config</div>
+                    <div class="tool-desc">Track resource configurations and evaluate compliance against rules.</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-name">Amazon Macie</div>
+                    <div class="tool-desc">Discover and protect sensitive data like PII using ML.</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-name">Inspector</div>
+                    <div class="tool-desc">Automated vulnerability scanning for EC2 and container images.</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-name">CloudTrail</div>
+                    <div class="tool-desc">Log all API calls for audit, compliance, and security analysis.</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-name">AWS WAF</div>
+                    <div class="tool-desc">Web application firewall to protect against common exploits.</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-name">Secrets Manager</div>
+                    <div class="tool-desc">Securely store and rotate database credentials and API keys.</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-name">KMS</div>
+                    <div class="tool-desc">Create and manage encryption keys for data protection.</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-name">Detective</div>
+                    <div class="tool-desc">Analyze and investigate security issues with ML-powered insights.</div>
+                </div>
+                <div class="tool-card">
+                    <div class="tool-name">Shield</div>
+                    <div class="tool-desc">DDoS protection for web applications (Standard is free).</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Compliance -->
+        <div class="compliance-section">
+            <h2>📋 Compliance & Certifications</h2>
+            <p style="text-align: center; margin-bottom: 30px; color: rgba(255,255,255,0.8);">
+                AWS supports compliance with major standards and regulations
+            </p>
+            <div class="compliance-grid">
+                <div class="compliance-badge">
+                    <div class="compliance-name">SOC 1/2/3</div>
+                </div>
+                <div class="compliance-badge">
+                    <div class="compliance-name">PCI DSS</div>
+                </div>
+                <div class="compliance-badge">
+                    <div class="compliance-name">HIPAA</div>
+                </div>
+                <div class="compliance-badge">
+                    <div class="compliance-name">GDPR</div>
+                </div>
+                <div class="compliance-badge">
+                    <div class="compliance-name">ISO 27001</div>
+                </div>
+                <div class="compliance-badge">
+                    <div class="compliance-name">FedRAMP</div>
+                </div>
+                <div class="compliance-badge">
+                    <div class="compliance-name">NIST</div>
+                </div>
+                <div class="compliance-badge">
+                    <div class="compliance-name">CCPA</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Incident Response -->
+        <div class="practice-card" style="max-width: 100%;">
+            <div class="practice-header">
+                <div class="practice-icon">🚨</div>
+                <div class="practice-title">Incident Response Plan</div>
+            </div>
+            <div class="severity-badge critical">CRITICAL</div>
+            <div class="practice-content">
+                <h3>Preparation Phase:</h3>
+                <ul class="practice-list">
+                    <li>Create incident response runbooks</li>
+                    <li>Define roles and responsibilities</li>
+                    <li>Set up dedicated security account</li>
+                    <li>Enable automated forensics (AWS Systems Manager)</li>
+                    <li>Create snapshot automation for evidence</li>
+                </ul>
+                <h3>Detection & Analysis:</h3>
+                <ul class="practice-list">
+                    <li>Monitor GuardDuty findings</li>
+                    <li>Review Security Hub alerts</li>
+                    <li>Analyze CloudTrail logs</li>
+                    <li>Use Amazon Detective for investigation</li>
+                </ul>
+                <h3>Containment & Recovery:</h3>
+                <ul class="practice-list">
+                    <li>Isolate compromised resources (NACL deny all)</li>
+                    <li>Rotate all credentials immediately</li>
+                    <li>Take snapshots for forensics</li>
+                    <li>Restore from clean backups</li>
+                    <li>Document all actions taken</li>
+                </ul>
+                <h3>Post-Incident:</h3>
+                <ul class="practice-list">
+                    <li>Conduct root cause analysis</li>
+                    <li>Update security controls</li>
+                    <li>Improve detection mechanisms</li>
+                    <li>Train team on lessons learned</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleCheck(element) {
+            const checkbox = element.querySelector('.checkbox');
+            checkbox.classList.toggle('checked');
+            
+            // Save state to localStorage
+            const checkboxes = document.querySelectorAll('.checkbox.checked');
+            const progress = (checkboxes.length / document.querySelectorAll('.checkbox').length * 100).toFixed(0);
+            console.log(`Security checklist progress: ${progress}%`);
+        }
+    </script>
+</body>
+</html>
